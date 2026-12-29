@@ -1,0 +1,40 @@
+.DS_Store
+*.log
+
+# Android build output and machine-specific paths
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+local.properties
+.idea/
+*.apk
+*.aab
+*.dmg
+
+# Mac build output; the Xcode project is generated from mac/project.yml
+mac/build/
+mac/Bundled/
+dist/
+mac/*.xcodeproj/
+xcuserdata/
+
+# Secrets and signing files: never commit these
+.env
+.env.*
+keystore.properties*
+*.keystore
+*.jks
+*.p8
+*.p12
+*.pem
+*.key
+*.cer
+*.pfx
+*.der
+*.bks
+*.certSigningRequest
+.envrc
+*.mobileprovision
+*.provisionprofile
+.claude/settings.local.json

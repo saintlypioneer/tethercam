@@ -1,0 +1,78 @@
+name: TetherCam
+options:
+  bundleIdPrefix: dev.tethercam
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: CRB2PV685M
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_HARDENED_RUNTIME: YES
+    MARKETING_VERSION: "1.0"
+    # Bump this whenever the extension changes, or macOS keeps running the installed one.
+    CURRENT_PROJECT_VERSION: "14"
+targets:
+  TetherCam:
+    type: application
+    platform: macOS
+    sources:
+      - App
+      - Shared
+      # setup.sh and release.sh put these here.
+      - path: Bundled/TetherCam.apk
+        buildPhase: resources
+        optional: true
+      - path: Bundled/adb-NOTICE.txt
+        buildPhase: resources
+        optional: true
+      - path: Bundled/adb
+        optional: true
+        buildPhase:
+          copyFiles:
+            destination: wrapper
+            subpath: Contents/Helpers
+        attributes: [CodeSignOnCopy]
+    dependencies:
+      - target: CameraExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.tethercam.mac
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundlePackageType: APPL
+        CFBundleIconFile: AppIcon
+        LSApplicationCategoryType: public.app-category.video
+        NSCameraUsageDescription: TetherCam sends your phone's video to its virtual camera.
+    entitlements:
+      path: App/TetherCam.entitlements
+      properties:
+        com.apple.developer.system-extension.install: true
+        com.apple.security.device.camera: true
+        com.apple.security.application-groups: [$(TeamIdentifierPrefix)dev.tethercam]
+  CameraExtension:
+    type: system-extension
+    platform: macOS
+    sources: [CameraExtension, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.tethercam.mac.camera
+        PRODUCT_NAME: $(PRODUCT_BUNDLE_IDENTIFIER)
+    info:
+      path: CameraExtension/Info.plist
+      properties:
+        CFBundleDisplayName: TetherCam Camera
+        CFBundlePackageType: SYSX
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSSystemExtensionUsageDescription: Makes your Android phone available as a camera in every app.
+        CMIOExtension:
+          CMIOExtensionMachServiceName: $(TeamIdentifierPrefix)dev.tethercam.camera
+    entitlements:
+      path: CameraExtension/CameraExtension.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: [$(TeamIdentifierPrefix)dev.tethercam]
